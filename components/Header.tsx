@@ -33,6 +33,12 @@ export default async function Header() {
 
         {/* 데스크탑 로그인 영역 */}
         <div className="hidden items-center gap-3 md:flex">
+          <Link
+            href="/admin"
+            className="rounded-full border border-rose-deep/30 px-3 py-1.5 text-sm text-ink-soft hover:bg-rose-light/60 hover:text-ink"
+          >
+            🔒 관리자
+          </Link>
           {user ? (
             <>
               <Link
