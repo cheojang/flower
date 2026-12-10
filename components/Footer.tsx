@@ -79,7 +79,12 @@ export default function Footer() {
           <p className="text-xs text-ink-soft">
             © {new Date().getFullYear()} {site.name} {site.nameEn}. All rights reserved.
           </p>
-          <p className="text-[10px] text-gray-400">{buildLabel()}</p>
+          <p className="text-[10px] text-gray-400">
+            {buildLabel()} ·{" "}
+            <Link href="/admin" className="underline hover:text-ink">
+              관리자
+            </Link>
+          </p>
         </div>
       </div>
     </footer>
