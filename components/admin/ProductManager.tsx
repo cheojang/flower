@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatPrice } from "@/lib/config";
+import ImageUpload from "./ImageUpload";
 
 type Category = { id: string; name: string };
 type Product = {
@@ -230,12 +231,10 @@ export default function ProductManager({
               </div>
 
               <div>
-                <label className="mb-1 block text-sm text-ink-soft">이미지 URL</label>
-                <input
-                  className={input}
-                  placeholder="https://..."
+                <label className="mb-1 block text-sm text-ink-soft">상품 사진</label>
+                <ImageUpload
                   value={form.imageUrl}
-                  onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+                  onUploaded={(url) => setForm((f) => ({ ...f, imageUrl: url }))}
                 />
               </div>
 

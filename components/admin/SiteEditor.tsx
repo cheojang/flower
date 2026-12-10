@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
+import ImageUpload from "./ImageUpload";
 
 type Product = {
   id: string;
@@ -167,7 +168,6 @@ export default function SiteEditor({ initial }: { initial: Category[] }) {
                 product={p}
                 onPatch={(patch) => patchProduct(cat.id, p.id, patch)}
                 onDelete={() => deleteProduct(cat.id, p)}
-                notify={notify}
               />
             ))}
 
@@ -232,34 +232,12 @@ function ProductEditor({
   product,
   onPatch,
   onDelete,
-  notify,
 }: {
   product: Product;
   onPatch: (patch: Partial<Product>) => void;
   onDelete: () => void;
-  notify: (m?: string) => void;
 }) {
   const [imgPanel, setImgPanel] = useState(false);
-  const [urlDraft, setUrlDraft] = useState(product.imageUrl);
-  const [uploading, setUploading] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  async function upload(file: File) {
-    setUploading(true);
-    const fd = new FormData();
-    fd.append("file", file);
-    const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-    setUploading(false);
-    if (res.ok) {
-      const { url } = await res.json();
-      setUrlDraft(url);
-      onPatch({ imageUrl: url });
-      setImgPanel(false);
-    } else {
-      const d = await res.json().catch(() => ({}));
-      notify(d.error ?? "업로드 실패");
-    }
-  }
 
   return (
     <div className="group relative">
@@ -281,14 +259,18 @@ function ProductEditor({
           className="h-full w-full object-cover"
         />
         <button
-          onClick={() => {
-            setUrlDraft(product.imageUrl);
-            setImgPanel((v) => !v);
-          }}
+          onClick={() => setImgPanel(true)}
           className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-ink/0 text-white opacity-0 transition group-hover:bg-ink/35 group-hover:opacity-100"
         >
           <CameraIcon />
           <span className="text-xs font-medium">사진 변경</span>
+        </button>
+        {/* 터치 화면엔 hover가 없으므로 항상 보이는 버튼 */}
+        <button
+          onClick={() => setImgPanel(true)}
+          className="absolute bottom-2 right-2 rounded-full bg-white/95 px-3 py-1.5 text-sm font-medium text-ink shadow-soft"
+        >
+          📷 사진 바꾸기
         </button>
 
         {product.isFeatured && (
@@ -297,54 +279,35 @@ function ProductEditor({
           </span>
         )}
 
-        {/* 사진 변경 패널 */}
-        {imgPanel && (
-          <div className="absolute inset-0 flex flex-col justify-center gap-2 bg-cream/95 p-3">
-            <p className="text-xs font-medium text-ink">사진 변경</p>
-            <input
-              value={urlDraft}
-              onChange={(e) => setUrlDraft(e.target.value)}
-              placeholder="이미지 주소(URL) 붙여넣기"
-              className="rounded-xl border border-rose-light bg-white px-2 py-1.5 text-xs text-ink outline-none focus:border-rose-deep"
-            />
-            <button
-              onClick={() => {
-                onPatch({ imageUrl: urlDraft });
+      </div>
+
+      {/* 사진 변경 창 (카드가 작아서 화면 아래에서 올라오는 창으로 띄움) */}
+      {imgPanel && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/30 sm:items-center sm:p-6"
+          onClick={() => setImgPanel(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-t-4xl bg-cream p-6 shadow-soft-lg sm:rounded-4xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="mb-4 font-serif text-xl text-ink">{product.name} 사진 바꾸기</h3>
+            <ImageUpload
+              value={product.imageUrl}
+              onUploaded={(url) => {
+                onPatch({ imageUrl: url });
                 setImgPanel(false);
-              }}
-              className="rounded-full bg-rose-deep py-1.5 text-xs font-medium text-white"
-            >
-              주소로 적용
-            </button>
-            <div className="flex items-center gap-1 text-[10px] text-ink-soft">
-              <span className="h-px flex-1 bg-rose-light" />또는<span className="h-px flex-1 bg-rose-light" />
-            </div>
-            <button
-              onClick={() => fileRef.current?.click()}
-              disabled={uploading}
-              className="rounded-full border border-rose-deep/40 py-1.5 text-xs font-medium text-ink hover:bg-rose-light/60"
-            >
-              {uploading ? "업로드 중..." : "내 사진 업로드"}
-            </button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) upload(f);
               }}
             />
             <button
               onClick={() => setImgPanel(false)}
-              className="text-[11px] text-ink-soft underline"
+              className="mt-5 min-h-[48px] w-full rounded-2xl border border-rose-deep/30 text-base text-ink"
             >
               닫기
             </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* 이름 / 가격 (클릭해서 수정) */}
       <div className="mt-3 px-1">

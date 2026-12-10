@@ -35,6 +35,15 @@ model Product {
   createdAt   DateTime @default(now())
 }
 
+// 관리자가 올린 사진 (서버리스 환경이라 파일 대신 DB에 저장, /api/img/[id] 로 제공)
+model UploadedImage {
+  id        String   @id @default(cuid())
+  data      Bytes
+  mime      String
+  size      Int
+  createdAt DateTime @default(now())
+}
+
 // ─────────────────────────────────────────────
 // 주문 (결제 없는 주문서 접수 → 추후 PG 연동 시 status에 PAID 추가 사용)
 // ─────────────────────────────────────────────

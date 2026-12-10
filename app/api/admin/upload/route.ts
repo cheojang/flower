@@ -1,47 +1,43 @@
 import { NextResponse } from "next/server";
-import { writeFile, mkdir } from "fs/promises";
-import path from "path";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { prisma } from "@/lib/db";
 
-// 사진 업로드 → /public/uploads 에 저장하고 접근 URL 반환
-// (로컬/일반 서버에서 동작. Vercel 등 서버리스에서는 URL 붙여넣기 방식을 사용하세요)
+const MAX_BYTES = 4 * 1024 * 1024; // Vercel 함수 요청 한도(4.5MB) 이내
+
+// 파일 확장자·Content-Type은 위조 가능하므로 실제 파일 앞부분(매직 바이트)으로 형식을 판별
+function sniffMime(b: Buffer): string | null {
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b.length > 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])))
+    return "image/png";
+  if (b.length > 12 && b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP")
+    return "image/webp";
+  return null;
+}
+
 export async function POST(req: Request) {
   if (!isAdminAuthenticated()) {
-    return NextResponse.json({ error: "인증이 필요합니다." }, { status: 401 });
+    return NextResponse.json({ error: "다시 로그인해 주세요." }, { status: 401 });
   }
 
-  const form = await req.formData();
-  const file = form.get("file");
+  const form = await req.formData().catch(() => null);
+  const file = form?.get("file");
   if (!file || typeof file === "string") {
-    return NextResponse.json({ error: "파일이 없습니다." }, { status: 400 });
+    return NextResponse.json({ error: "사진이 없어요." }, { status: 400 });
+  }
+  if (file.size > MAX_BYTES) {
+    return NextResponse.json({ error: "사진이 너무 커요." }, { status: 400 });
   }
 
-  const blob = file as File;
-  if (!blob.type.startsWith("image/")) {
-    return NextResponse.json({ error: "이미지 파일만 업로드할 수 있습니다." }, { status: 400 });
-  }
-  if (blob.size > 5 * 1024 * 1024) {
-    return NextResponse.json({ error: "5MB 이하 이미지만 가능합니다." }, { status: 400 });
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const mime = sniffMime(bytes);
+  if (!mime) {
+    return NextResponse.json({ error: "사진 파일(JPG·PNG)만 올릴 수 있어요." }, { status: 400 });
   }
 
-  const bytes = Buffer.from(await blob.arrayBuffer());
-  const ext = (blob.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const dir = path.join(process.cwd(), "public", "uploads");
+  const img = await prisma.uploadedImage.create({
+    data: { data: bytes, mime, size: bytes.length },
+    select: { id: true },
+  });
 
-  try {
-    await mkdir(dir, { recursive: true });
-    await writeFile(path.join(dir, fileName), bytes);
-  } catch {
-    // Vercel 등 서버리스: 파일시스템이 읽기 전용 → 업로드 불가
-    return NextResponse.json(
-      {
-        error:
-          "이 서버에서는 파일 업로드가 지원되지 않아요. 이미지 주소(URL)를 붙여넣어 주세요.",
-      },
-      { status: 501 }
-    );
-  }
-
-  return NextResponse.json({ url: `/uploads/${fileName}` });
+  return NextResponse.json({ url: `/api/img/${img.id}` });
 }
