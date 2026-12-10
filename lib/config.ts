@@ -90,8 +90,12 @@ export function formatPrice(won: number): string {
   return won.toLocaleString("ko-KR") + "원";
 }
 
-// 사이트 버전 — 업데이트할 때마다 0.01씩 올립니다 (1.10 → 1.11 → 1.12 ...)
-export const APP_VERSION = "1.42";
+// 온라인 주문서 켜기/끄기 — false면 상품은 보여주기만 하고 전화·카톡으로 주문받습니다.
+// 주문 기능 코드는 그대로 남아 있어 true로 바꾸면 다시 켜집니다.
+export const ORDER_ENABLED = false;
+
+// 사이트 버전 —업데이트할 때마다 0.01씩 올립니다 (1.10 → 1.11 → 1.12 ...)
+export const APP_VERSION = "1.43";
 
 // ───────────────────────────────────────────────
 // 랜딩페이지 계절 애니메이션

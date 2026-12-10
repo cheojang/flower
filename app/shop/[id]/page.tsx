@@ -3,7 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
-import { site, formatPrice } from "@/lib/config";
+import { site, formatPrice, ORDER_ENABLED } from "@/lib/config";
 import ProductCard from "@/components/ProductCard";
 
 export const dynamic = "force-dynamic";
@@ -103,12 +103,18 @@ export default async function ProductDetail({
 
           {/* 주문/상담 CTA */}
           <div className="mt-6 flex flex-col gap-3">
-            <Link
-              href={`/order/${product.id}`}
-              className="btn-primary w-full py-4 text-base"
-            >
-              바로 주문하기
-            </Link>
+            {ORDER_ENABLED ? (
+              <Link
+                href={`/order/${product.id}`}
+                className="btn-primary w-full py-4 text-base"
+              >
+                바로 주문하기
+              </Link>
+            ) : (
+              <a href={`tel:${site.phone}`} className="btn-primary w-full py-4 text-base">
+                📞 전화로 주문하기 {site.phone}
+              </a>
+            )}
             <div className="flex flex-col gap-3 sm:flex-row">
               <a
                 href={site.consult.kakaoChannel}
@@ -128,12 +134,14 @@ export default async function ProductDetail({
               </a>
             </div>
           </div>
-          <a
-            href={`tel:${site.phone}`}
-            className="mt-3 text-center text-sm text-ink-soft hover:text-ink"
-          >
-            전화 주문 {site.phone}
-          </a>
+          {ORDER_ENABLED && (
+            <a
+              href={`tel:${site.phone}`}
+              className="mt-3 text-center text-sm text-ink-soft hover:text-ink"
+            >
+              전화 주문 {site.phone}
+            </a>
+          )}
         </div>
       </div>
 

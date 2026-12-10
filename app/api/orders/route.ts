@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { auth } from "@/auth";
+import { ORDER_ENABLED } from "@/lib/config";
 
 /** 주문번호 생성: L + YYMMDD + - + 당일 순번 3자리 (예: L250612-003) */
 async function generateOrderNo(): Promise<string> {
@@ -18,6 +19,12 @@ async function generateOrderNo(): Promise<string> {
 }
 
 export async function POST(req: Request) {
+  if (!ORDER_ENABLED) {
+    return NextResponse.json(
+      { error: "지금은 온라인 주문을 받지 않아요. 전화로 주문해 주세요." },
+      { status: 403 }
+    );
+  }
   const body = await req.json();
   const {
     productId,

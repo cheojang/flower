@@ -1,8 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { formatPrice } from "@/lib/config";
+import { formatPrice, ORDER_ENABLED } from "@/lib/config";
 import OrderForm from "@/components/OrderForm";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +13,8 @@ export default async function OrderPage({
 }: {
   params: { productId: string };
 }) {
+  if (!ORDER_ENABLED) redirect(`/shop/${params.productId}`);
+
   const product = await prisma.product.findUnique({
     where: { id: params.productId },
     include: { category: { select: { name: true } } },

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import AdminNav from "@/components/admin/AdminNav";
+import { ORDER_ENABLED } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "관리자" };
@@ -18,7 +19,9 @@ export default async function AdminDashboard() {
   ]);
 
   const stats = [
-    { t: "📦 신규 주문", v: newOrderCount, href: "/admin/orders", highlight: newOrderCount > 0 },
+    ...(ORDER_ENABLED
+      ? [{ t: "📦 신규 주문", v: newOrderCount, href: "/admin/orders", highlight: newOrderCount > 0 }]
+      : []),
     { t: "전체 상품", v: productCount, href: "/admin/products", highlight: false },
     { t: "카테고리", v: categoryCount, href: "/admin/categories", highlight: false },
     { t: "추천(랜딩 노출)", v: featuredCount, href: "/admin/products", highlight: false },
