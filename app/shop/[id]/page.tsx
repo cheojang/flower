@@ -115,24 +115,12 @@ export default async function ProductDetail({
                 📞 전화로 주문하기 {site.phone}
               </a>
             )}
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <a
-                href={site.consult.kakaoChannel}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-ghost flex-1"
-              >
-                카카오톡 상담
-              </a>
-              <a
-                href={site.consult.naverTalk}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-ghost flex-1"
-              >
-                네이버 톡톡 상담
-              </a>
-            </div>
+            <Link
+              href={`/inquiry/new?topic=${encodeURIComponent(product.name)}`}
+              className="btn-ghost w-full py-4 text-base"
+            >
+              ✏️ 이 상품 문의 남기기
+            </Link>
           </div>
           {ORDER_ENABLED && (
             <a

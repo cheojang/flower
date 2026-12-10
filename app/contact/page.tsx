@@ -6,19 +6,13 @@ export const metadata = { title: "오시는 길" };
 export default function ContactPage() {
   const channels = [
     {
-      label: "카카오톡 상담",
-      sub: "가장 빠른 1:1 상담",
-      href: site.consult.kakaoChannel,
-      cls: "bg-[#FEE500] text-[#3C1E1E]",
+      label: "✏️ 문의 남기기",
+      sub: "게시판에 남기면 답변드려요",
+      href: "/inquiry/new",
+      cls: "bg-rose-deep text-white",
     },
     {
-      label: "네이버 톡톡",
-      sub: "네이버로 편하게 문의",
-      href: site.consult.naverTalk,
-      cls: "bg-[#03C75A] text-white",
-    },
-    {
-      label: `전화 ${site.phone}`,
+      label: `📞 전화 ${site.phone}`,
       sub: "바로 통화 상담",
       href: `tel:${site.phone}`,
       cls: "bg-sage-deep text-white",
@@ -34,13 +28,11 @@ export default function ContactPage() {
       </Reveal>
 
       {/* 상담 채널 */}
-      <div className="mx-auto mt-10 grid max-w-3xl gap-4 sm:grid-cols-3">
+      <div className="mx-auto mt-10 grid max-w-2xl gap-4 sm:grid-cols-2">
         {channels.map((c, i) => (
           <Reveal key={c.label} delay={i * 60}>
             <a
               href={c.href}
-              target={c.href.startsWith("http") ? "_blank" : undefined}
-              rel="noreferrer"
               className={`flex h-full flex-col items-center justify-center rounded-3xl p-6 text-center shadow-soft transition hover:opacity-90 ${c.cls}`}
             >
               <span className="font-medium">{c.label}</span>
@@ -57,7 +49,7 @@ export default function ContactPage() {
             <h3 className="font-serif text-lg text-ink">매장 위치</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">{site.address}</p>
             <a
-              href={site.consult.naverPlace}
+              href={site.mapUrl}
               target="_blank"
               rel="noreferrer"
               className="mt-3 inline-block text-sm text-rose-deep hover:underline"

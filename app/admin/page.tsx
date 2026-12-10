@@ -11,14 +11,22 @@ export const metadata = { title: "관리자" };
 export default async function AdminDashboard() {
   if (!isAdminAuthenticated()) redirect("/admin/login");
 
-  const [productCount, categoryCount, featuredCount, newOrderCount] = await Promise.all([
-    prisma.product.count(),
-    prisma.category.count(),
-    prisma.product.count({ where: { isFeatured: true } }),
-    prisma.order.count({ where: { status: "NEW" } }),
-  ]);
+  const [productCount, categoryCount, featuredCount, newOrderCount, waitingInquiryCount] =
+    await Promise.all([
+      prisma.product.count(),
+      prisma.category.count(),
+      prisma.product.count({ where: { isFeatured: true } }),
+      prisma.order.count({ where: { status: "NEW" } }),
+      prisma.inquiry.count({ where: { answeredAt: null } }),
+    ]);
 
   const stats = [
+    {
+      t: "💬 답변 기다리는 문의",
+      v: waitingInquiryCount,
+      href: "/admin/inquiries",
+      highlight: waitingInquiryCount > 0,
+    },
     ...(ORDER_ENABLED
       ? [{ t: "📦 신규 주문", v: newOrderCount, href: "/admin/orders", highlight: newOrderCount > 0 }]
       : []),

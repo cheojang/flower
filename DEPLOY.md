@@ -34,8 +34,7 @@ PC 없이 휴대폰 브라우저만으로 할 수 있어요. 순서대로 따라
    | Name | Value |
    |------|-------|
    | `DATABASE_URL` | 1단계에서 복사한 Neon 연결 문자열 |
-   | `AUTH_SECRET` | 아무 긴 무작위 문자열 (예: `onsil-secret-9f8a7b6c5d4e3f2a1b`) |
-   | `NEXTAUTH_SECRET` | 위와 **같은 값** |
+   | `NEXTAUTH_SECRET` | 아무 긴 무작위 문자열 (관리자 로그인 서명용) |
    | `ADMIN_PASSWORD` | 원하는 관리자 비밀번호 |
 
 5. **Deploy** 버튼 클릭 → 1~2분 기다리면 완료 🎉
@@ -45,19 +44,6 @@ PC 없이 휴대폰 브라우저만으로 할 수 있어요. 순서대로 따라
 > ⚠️ 만약 첫 배포가 비어 보이면(README만): Vercel 프로젝트 → **Settings → Git →
 > Production Branch** 를 `claude/flower-shop-website-9mYKj` 로 바꾸고 저장 →
 > **Deployments → Redeploy**. (또는 이 브랜치를 `main`에 합치면 이 단계가 필요 없어요.)
-
----
-
-## 3단계 (선택) · 카카오 로그인 켜기
-
-1. https://developers.kakao.com → 앱 생성 → 카카오 로그인 활성화
-2. **Redirect URI** 에 배포 주소 추가: `https://내주소.vercel.app/api/auth/callback/kakao`
-3. Vercel → Settings → Environment Variables 에 추가 후 재배포:
-   - `KAKAO_CLIENT_ID` = REST API 키
-   - `KAKAO_CLIENT_SECRET` = 보안 > Client Secret
-   - `AUTH_URL` = `https://내주소.vercel.app`
-
-네이버·구글도 동일하게 `NAVER_*`, `GOOGLE_*` 키를 넣으면 자동으로 켜집니다.
 
 ---
 

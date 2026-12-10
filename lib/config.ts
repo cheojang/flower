@@ -20,19 +20,8 @@ export const site = {
   hours: "매일 10:00 - 20:00 (연중무휴)",
   phone: "02-529-4885",
 
-  // ─────────────────────────────────────────────
-  // 상담 채널 (※ 아래 값은 모두 플레이스홀더입니다)
-  //   - 카카오톡 채널 채팅: 카카오톡 채널 관리자센터에서 채널 URL 확인 후 교체
-  //     예) https://pf.kakao.com/_채널ID/chat
-  //   - 네이버 톡톡: 네이버 톡톡 파트너센터에서 발급된 URL로 교체
-  //     예) https://talk.naver.com/ct/숫자ID
-  //   - 네이버 플레이스(스마트플레이스) 업체 URL로 교체
-  // ─────────────────────────────────────────────
-  consult: {
-    kakaoChannel: "https://pf.kakao.com/_XXXXX/chat", // ← 교체
-    naverTalk: "https://talk.naver.com/ct/XXXXX", // ← 교체
-    naverPlace: "https://map.naver.com/v5/search/%EB%82%9C%EA%B3%BC%EB%9C%A8%EB%9D%BD", // 난과뜨락 검색
-  },
+  // 오시는 길 지도 (네이버 지도 '난과뜨락' 검색)
+  mapUrl: "https://map.naver.com/v5/search/%EB%82%9C%EA%B3%BC%EB%9C%A8%EB%9D%BD",
 
   // 사이트 공개 주소 (SEO·sitemap·OG용). 실제 도메인 연결 시 환경변수로 교체하세요.
   // Vercel 환경변수 NEXT_PUBLIC_SITE_URL 이 있으면 그것을 우선 사용합니다.
@@ -84,18 +73,19 @@ export const navLinks = [
   { href: "/class", label: "플라워 클래스" },
   { href: "/about", label: "브랜드 스토리" },
   { href: "/contact", label: "오시는 길" },
+  { href: "/inquiry", label: "문의하기" },
 ] as const;
 
 export function formatPrice(won: number): string {
   return won.toLocaleString("ko-KR") + "원";
 }
 
-// 온라인 주문서 켜기/끄기 — false면 상품은 보여주기만 하고 전화·카톡으로 주문받습니다.
+// 온라인 주문서 켜기/끄기 — false면 상품은 보여주기만 하고 전화·문의 게시판으로 주문받습니다.
 // 주문 기능 코드는 그대로 남아 있어 true로 바꾸면 다시 켜집니다.
 export const ORDER_ENABLED = false;
 
 // 사이트 버전 —업데이트할 때마다 0.01씩 올립니다 (1.10 → 1.11 → 1.12 ...)
-export const APP_VERSION = "1.43";
+export const APP_VERSION = "1.44";
 
 // ───────────────────────────────────────────────
 // 랜딩페이지 계절 애니메이션

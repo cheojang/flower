@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { site, formatPrice } from "@/lib/config";
 import Reveal from "@/components/Reveal";
 
@@ -75,9 +76,14 @@ export default function ClassPage() {
       </div>
 
       <Reveal className="mt-12 text-center">
-        <a href={site.consult.kakaoChannel} target="_blank" rel="noreferrer" className="btn-primary">
-          클래스 예약·문의하기
-        </a>
+        <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <Link href="/inquiry/new?topic=플라워 클래스" className="btn-primary">
+            ✏️ 클래스 예약·문의 남기기
+          </Link>
+          <a href={`tel:${site.phone}`} className="btn-ghost">
+            📞 전화 {site.phone}
+          </a>
+        </div>
       </Reveal>
     </div>
   );

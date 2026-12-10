@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { site, formatPrice } from "@/lib/config";
 import Reveal from "@/components/Reveal";
 
@@ -79,14 +80,12 @@ export default function SubscriptionPage() {
                   <span className="text-sm text-ink-soft"> / 회</span>
                 </p>
                 <p className="mt-4 flex-1 leading-relaxed text-ink-soft">{p.desc}</p>
-                <a
-                  href={site.consult.kakaoChannel}
-                  target="_blank"
-                  rel="noreferrer"
+                <Link
+                  href={`/inquiry/new?topic=${encodeURIComponent(`정기구독 ${p.name}`)}`}
                   className={p.highlight ? "btn-primary mt-6" : "btn-ghost mt-6"}
                 >
                   이 플랜으로 상담하기
-                </a>
+                </Link>
               </div>
             </Reveal>
           ))}

@@ -44,6 +44,24 @@ model UploadedImage {
   createdAt DateTime @default(now())
 }
 
+// 손님 문의 게시판 (로그인 없이 4자리 비밀번호로 본인 글·답변 확인)
+model Inquiry {
+  id          String    @id @default(cuid())
+  name        String
+  phone       String
+  topic       String    @default("") // 어떤 상품/클래스에 대한 문의인지
+  title       String
+  content     String
+  pinHash     String // scrypt "salt:hash"
+  answer      String    @default("")
+  answeredAt  DateTime?
+  failedTries Int       @default(0) // 비밀번호 무작위 대입 방지
+  lockedUntil DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
 // ─────────────────────────────────────────────
 // 주문 (결제 없는 주문서 접수 → 추후 PG 연동 시 status에 PAID 추가 사용)
 // ─────────────────────────────────────────────

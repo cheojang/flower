@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { auth } from "@/auth";
 import { ORDER_ENABLED } from "@/lib/config";
 
 /** 주문번호 생성: L + YYMMDD + - + 당일 순번 3자리 (예: L250612-003) */
@@ -79,10 +78,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "상품을 찾을 수 없습니다." }, { status: 404 });
   }
 
-  // 로그인 상태면 회원 연결 (비로그인 주문도 허용)
-  const session = await auth().catch(() => null);
-  const userId = (session?.user as { id?: string } | undefined)?.id ?? null;
-
   // 주문번호 충돌(동시 주문) 시 최대 3회 재시도
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -99,7 +94,6 @@ export async function POST(req: Request) {
           address: address?.trim() ?? "",
           cardMessage: cardMessage?.trim() ?? "",
           request: requestNote?.trim() ?? "",
-          userId,
         },
       });
       return NextResponse.json(

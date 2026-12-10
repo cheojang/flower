@@ -4,11 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { navLinks } from "@/lib/config";
 
-export default function MobileNav({
-  user,
-}: {
-  user: { name?: string | null; image?: string | null } | null;
-}) {
+export default function MobileNav() {
   const [open, setOpen] = useState(false);
 
   return (
@@ -59,25 +55,6 @@ export default function MobileNav({
                 </li>
               ))}
               <li className="mt-2 border-t border-rose-light pt-2">
-                {user ? (
-                  <Link
-                    href="/mypage"
-                    onClick={() => setOpen(false)}
-                    className="block rounded-2xl px-4 py-3.5 text-base text-ink hover:bg-rose-light/60"
-                  >
-                    마이페이지 {user.name ? `· ${user.name}` : ""}
-                  </Link>
-                ) : (
-                  <Link
-                    href="/login"
-                    onClick={() => setOpen(false)}
-                    className="block rounded-2xl px-4 py-3.5 text-base font-medium text-rose-deep hover:bg-rose-light/60"
-                  >
-                    로그인 / 회원가입
-                  </Link>
-                )}
-              </li>
-              <li>
                 <Link
                   href="/admin"
                   onClick={() => setOpen(false)}

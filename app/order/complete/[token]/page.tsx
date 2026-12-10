@@ -76,15 +76,7 @@ export default async function OrderCompletePage({
 
       {/* 다음 행동 */}
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-        <a
-          href={site.consult.kakaoChannel}
-          target="_blank"
-          rel="noreferrer"
-          className="btn-primary"
-        >
-          카톡으로 입금 확인 보내기
-        </a>
-        <a href={`tel:${site.phone}`} className="btn-ghost">
+        <a href={`tel:${site.phone}`} className="btn-primary">
           전화 문의 {site.phone}
         </a>
       </div>

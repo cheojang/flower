@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // 관리자·주문·인증·API는 검색 색인에서 제외
-      disallow: ["/admin", "/admin/", "/order/", "/api/", "/mypage", "/login"],
+      disallow: ["/admin", "/admin/", "/order/", "/api/", "/inquiry/"],
     },
     sitemap: `${site.url}/sitemap.xml`,
   };

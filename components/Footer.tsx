@@ -48,14 +48,9 @@ export default function Footer() {
           <h4 className="mb-3 font-serif text-lg text-ink">상담</h4>
           <ul className="space-y-2 text-[15px] text-ink-soft">
             <li>
-              <a href={site.consult.kakaoChannel} target="_blank" rel="noreferrer" className="hover:text-ink">
-                카카오톡 상담
-              </a>
-            </li>
-            <li>
-              <a href={site.consult.naverTalk} target="_blank" rel="noreferrer" className="hover:text-ink">
-                네이버 톡톡 상담
-              </a>
+              <Link href="/inquiry" className="hover:text-ink">
+                문의 게시판
+              </Link>
             </li>
             <li>
               <a href={`tel:${site.phone}`} className="hover:text-ink">
