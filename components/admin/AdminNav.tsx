@@ -10,7 +10,9 @@ const links = [
   ...(ORDER_ENABLED ? [{ href: "/admin/orders", label: "📦 주문" }] : []),
   { href: "/admin/editor", label: "✨ 사이트 편집" },
   { href: "/admin/products", label: "상품 목록" },
+  { href: "/admin/settings", label: "🏪 매장 정보" },
   { href: "/admin/categories", label: "카테고리" },
+  { href: "/admin/password", label: "🔑 비밀번호" },
 ];
 
 export default function AdminNav() {
@@ -32,7 +34,7 @@ export default function AdminNav() {
             <Link
               key={l.href}
               href={l.href}
-              className={`rounded-full px-4 py-2 text-sm transition ${
+              className={`flex min-h-[44px] items-center rounded-full px-4 text-base transition ${
                 active
                   ? "bg-rose-deep text-white"
                   : "border border-rose-deep/30 bg-white/60 text-ink hover:bg-rose-light"

@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "상품 관리" };
 
 export default async function AdminProductsPage() {
-  if (!isAdminAuthenticated()) redirect("/admin/login");
+  if (!(await isAdminAuthenticated())) redirect("/admin/login");
 
   const [products, categories] = await Promise.all([
     prisma.product.findMany({

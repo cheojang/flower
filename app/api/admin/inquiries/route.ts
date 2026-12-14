@@ -2,13 +2,23 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 
-export async function GET() {
-  if (!isAdminAuthenticated()) {
-    return NextResponse.json({ error: "인증이 필요합니다." }, { status: 401 });
+const PAGE = 30;
+
+// ?filter=waiting|all  &cursor=<마지막 글 id>  → { items, nextCursor, waitingCount, totalCount }
+export async function GET(req: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "로그인이 만료됐어요." }, { status: 401 });
   }
-  const list = await prisma.inquiry.findMany({
-    orderBy: { createdAt: "desc" },
-    take: 200,
+  const url = new URL(req.url);
+  const waitingOnly = url.searchParams.get("filter") !== "all";
+  const cursor = url.searchParams.get("cursor");
+
+  const where = waitingOnly ? { answeredAt: null } : {};
+  const rows = await prisma.inquiry.findMany({
+    where,
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: PAGE + 1,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     select: {
       id: true,
       name: true,
@@ -21,5 +31,17 @@ export async function GET() {
       createdAt: true,
     },
   });
-  return NextResponse.json(list);
+  const hasMore = rows.length > PAGE;
+  const items = hasMore ? rows.slice(0, PAGE) : rows;
+
+  const [waitingCount, totalCount] = await Promise.all([
+    prisma.inquiry.count({ where: { answeredAt: null } }),
+    prisma.inquiry.count(),
+  ]);
+  return NextResponse.json({
+    items,
+    nextCursor: hasMore ? items[items.length - 1].id : null,
+    waitingCount,
+    totalCount,
+  });
 }

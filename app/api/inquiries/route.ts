@@ -1,6 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { prisma } from "@/lib/db";
 import { hashPin, PIN_PATTERN } from "@/lib/inquiry";
+import { sendOwnerMail } from "@/lib/mail";
+import { site } from "@/lib/config";
 
 function str(v: unknown, max: number): string {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -23,7 +25,13 @@ export async function POST(req: Request) {
   const title = str(body.title, 80);
   const content = str(body.content, 2000);
   const pin = str(body.pin, 4);
+  const consent = body.consent === true || body.consent === "true";
 
+  if (!consent)
+    return NextResponse.json(
+      { error: "개인정보 수집·이용에 동의해 주셔야 문의를 남길 수 있어요." },
+      { status: 400 }
+    );
   if (!name) return NextResponse.json({ error: "성함을 적어주세요." }, { status: 400 });
   if (phone.replace(/-/g, "").length < 9)
     return NextResponse.json({ error: "연락처를 정확히 적어주세요." }, { status: 400 });
@@ -43,8 +51,15 @@ export async function POST(req: Request) {
   }
 
   const created = await prisma.inquiry.create({
-    data: { name, phone, topic, title, content, pinHash: hashPin(pin) },
+    data: { name, phone, topic, title, content, pinHash: hashPin(pin), consentAt: new Date() },
     select: { id: true },
   });
+  // 사장님께 새 문의 알림 메일 (연락처·내용은 담지 않고 관리자 화면 링크만)
+  after(() =>
+    sendOwnerMail(
+      "[란뜰] 새 문의가 도착했어요",
+      `${name}님이 문의를 남겼어요.\n제목: ${title}\n\n답변하기: ${site.url}/admin/inquiries`
+    )
+  );
   return NextResponse.json({ id: created.id }, { status: 201 });
 }

@@ -2,7 +2,7 @@ import Image from "next/image";
 import { site, usp } from "@/lib/config";
 import Reveal from "@/components/Reveal";
 
-export const metadata = { title: "브랜드 스토리" };
+export const metadata = { title: "브랜드 스토리", alternates: { canonical: "/about" } };
 
 export default function AboutPage() {
   return (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { adminFetch } from "@/lib/admin-fetch";
 import { useRouter } from "next/navigation";
 
 type Category = {
@@ -28,7 +29,7 @@ export default function CategoryManager({
     "rounded-2xl border border-rose-light bg-cream px-4 py-2.5 text-ink outline-none focus:border-rose-deep";
 
   async function refresh() {
-    const res = await fetch("/api/admin/categories");
+    const res = await adminFetch("/api/admin/categories");
     if (res.ok) setCategories(await res.json());
     router.refresh();
   }
@@ -37,7 +38,7 @@ export default function CategoryManager({
     e.preventDefault();
     setBusy(true);
     setError("");
-    const res = await fetch("/api/admin/categories", {
+    const res = await adminFetch("/api/admin/categories", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, slug, order }),
@@ -55,7 +56,7 @@ export default function CategoryManager({
   }
 
   async function saveRow(c: Category, newName: string, newOrder: number) {
-    const res = await fetch(`/api/admin/categories/${c.id}`, {
+    const res = await adminFetch(`/api/admin/categories/${c.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: newName, order: newOrder }),
@@ -73,7 +74,7 @@ export default function CategoryManager({
       )
     )
       return;
-    const res = await fetch(`/api/admin/categories/${c.id}`, { method: "DELETE" });
+    const res = await adminFetch(`/api/admin/categories/${c.id}`, { method: "DELETE" });
     if (res.ok) await refresh();
   }
 

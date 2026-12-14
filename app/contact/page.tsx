@@ -1,9 +1,12 @@
 import { site } from "@/lib/config";
+import { getSettings, telHref } from "@/lib/settings";
 import Reveal from "@/components/Reveal";
 
-export const metadata = { title: "오시는 길" };
+export const metadata = { title: "오시는 길", alternates: { canonical: "/contact" } };
+export const dynamic = "force-dynamic";
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const s = await getSettings();
   const channels = [
     {
       label: "✏️ 문의 남기기",
@@ -12,9 +15,9 @@ export default function ContactPage() {
       cls: "bg-rose-deep text-white",
     },
     {
-      label: `📞 전화 ${site.phone}`,
+      label: `📞 전화 ${s.phone}`,
       sub: "바로 통화 상담",
-      href: `tel:${site.phone}`,
+      href: telHref(s.phone),
       cls: "bg-sage-deep text-white",
     },
   ];
@@ -47,7 +50,7 @@ export default function ContactPage() {
         <div className="grid gap-6 rounded-4xl border border-rose-light bg-white/60 p-8 sm:grid-cols-2">
           <div>
             <h3 className="font-serif text-lg text-ink">매장 위치</h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft">{site.address}</p>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">{s.address}</p>
             <a
               href={site.mapUrl}
               target="_blank"
@@ -59,7 +62,7 @@ export default function ContactPage() {
           </div>
           <div>
             <h3 className="font-serif text-lg text-ink">영업 시간</h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft">{site.hours}</p>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">{s.hours}</p>
             <p className="mt-3 text-sm text-ink-soft">{site.instagramHandle}</p>
           </div>
         </div>

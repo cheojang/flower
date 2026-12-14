@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { site, navLinks, APP_VERSION } from "@/lib/config";
+import { getSettings, telHref } from "@/lib/settings";
 import Logo from "./Logo";
 
 // 버전·업데이트 시각 (버전은 수동, 시각은 빌드 시점 자동)
@@ -19,7 +20,18 @@ function buildLabel(): string {
   return `v${APP_VERSION}${when ? ` · ${when} 업데이트` : ""}`;
 }
 
-export default function Footer() {
+export default async function Footer() {
+  const s = await getSettings();
+  const biz = [
+    s.bizName && { t: "상호", v: s.bizName },
+    s.bizOwner && { t: "대표", v: s.bizOwner },
+    s.bizRegNo && { t: "사업자등록번호", v: s.bizRegNo },
+    s.bizSalesNo && { t: "통신판매업신고", v: s.bizSalesNo },
+    s.address && { t: "주소", v: s.address },
+    s.phone && { t: "전화", v: s.phone },
+    s.bizEmail && { t: "이메일", v: s.bizEmail },
+  ].filter(Boolean) as { t: string; v: string }[];
+
   return (
     <footer className="mt-20 border-t border-rose-light bg-rose-light/30">
       <div className="container-soft grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -41,6 +53,11 @@ export default function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/subscription" className="text-[15px] text-ink-soft hover:text-ink">
+                정기구독
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -53,8 +70,8 @@ export default function Footer() {
               </Link>
             </li>
             <li>
-              <a href={`tel:${site.phone}`} className="hover:text-ink">
-                전화 {site.phone}
+              <a href={telHref(s.phone)} className="hover:text-ink">
+                전화 {s.phone}
               </a>
             </li>
           </ul>
@@ -63,9 +80,33 @@ export default function Footer() {
         <div>
           <h4 className="mb-3 font-serif text-lg text-ink">매장 안내</h4>
           <ul className="space-y-2 text-[15px] text-ink-soft">
-            <li>{site.address}</li>
-            <li>{site.hours}</li>
+            <li>{s.address}</li>
+            <li>{s.hours}</li>
           </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-rose-light/70 py-6">
+        <div className="container-soft">
+          <p className="text-sm leading-relaxed text-ink-soft">
+            {biz.map((b, i) => (
+              <span key={b.t}>
+                {i > 0 && <span className="mx-2 text-rose-light">|</span>}
+                {b.t} {b.v}
+              </span>
+            ))}
+          </p>
+          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink">
+            <Link href="/terms" className="underline-offset-2 hover:underline">
+              이용약관
+            </Link>
+            <Link href="/privacy" className="font-medium underline-offset-2 hover:underline">
+              개인정보처리방침
+            </Link>
+            <Link href="/terms#refund" className="underline-offset-2 hover:underline">
+              교환·환불(청약철회) 안내
+            </Link>
+          </p>
         </div>
       </div>
 

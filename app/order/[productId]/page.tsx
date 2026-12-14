@@ -1,22 +1,24 @@
 import Link from "next/link";
 import Image from "next/image";
+import { imageOpts } from "@/lib/image";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { formatPrice, ORDER_ENABLED } from "@/lib/config";
 import OrderForm from "@/components/OrderForm";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "주문하기" };
+export const metadata = { title: "주문하기", robots: { index: false, follow: false } };
 
 export default async function OrderPage({
   params,
 }: {
-  params: { productId: string };
+  params: Promise<{ productId: string }>;
 }) {
-  if (!ORDER_ENABLED) redirect(`/shop/${params.productId}`);
+  const { productId } = await params;
+  if (!ORDER_ENABLED) redirect(`/shop/${productId}`);
 
   const product = await prisma.product.findUnique({
-    where: { id: params.productId },
+    where: { id: productId },
     include: { category: { select: { name: true } } },
   });
   if (!product) notFound();
@@ -37,6 +39,7 @@ export default async function OrderPage({
           {product.imageUrl && (
             <Image
               src={product.imageUrl}
+              {...imageOpts(product.imageUrl)}
               alt={product.name}
               fill
               sizes="80px"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { adminFetch } from "@/lib/admin-fetch";
 import { formatPrice } from "@/lib/config";
 
 type Order = {
@@ -43,7 +44,7 @@ export default function OrderManager() {
   const [openId, setOpenId] = useState<string | null>(null);
 
   async function load() {
-    const res = await fetch("/api/admin/orders");
+    const res = await adminFetch("/api/admin/orders");
     if (res.ok) setOrders(await res.json());
     setLoading(false);
   }
@@ -52,7 +53,7 @@ export default function OrderManager() {
   }, []);
 
   async function setStatus(id: string, status: string) {
-    const res = await fetch(`/api/admin/orders/${id}`, {
+    const res = await adminFetch(`/api/admin/orders/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),

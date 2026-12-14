@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { adminFetch } from "@/lib/admin-fetch";
 
 type Inquiry = {
   id: string;
@@ -25,19 +26,34 @@ export default function InquiryManager() {
   const [list, setList] = useState<Inquiry[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"waiting" | "all">("waiting");
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [counts, setCounts] = useState({ waiting: 0, total: 0 });
+  const [error, setError] = useState("");
   // 방금 답한 글이 목록에서 바로 사라지면 저장됐는지 헷갈리므로 탭을 바꿀 때까지 남겨둠
   const [justAnswered, setJustAnswered] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
-    fetch("/api/admin/inquiries")
-      .then((r) => (r.ok ? r.json() : []))
-      .then(setList)
-      .finally(() => setLoading(false));
-  }, []);
+  async function load(which: "waiting" | "all", after?: string | null) {
+    setError("");
+    const qs = new URLSearchParams({ filter: which });
+    if (after) qs.set("cursor", after);
+    const res = await adminFetch(`/api/admin/inquiries?${qs}`).catch(() => null);
+    if (!res || !res.ok) {
+      setError("문의를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.");
+      return;
+    }
+    const d = await res.json();
+    setList((prev) => (after ? [...prev, ...d.items] : d.items));
+    setCursor(d.nextCursor);
+    setCounts({ waiting: d.waitingCount, total: d.totalCount });
+  }
 
-  const waiting = list.filter((q) => !q.answeredAt);
-  const shown =
-    tab === "waiting" ? list.filter((q) => !q.answeredAt || justAnswered.has(q.id)) : list;
+  useEffect(() => {
+    setLoading(true);
+    load(tab).finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
+
+  const shown = tab === "waiting" ? list.filter((q) => !q.answeredAt || justAnswered.has(q.id)) : list;
 
   if (loading) return <p className="py-10 text-center text-lg text-ink-soft">불러오는 중...</p>;
 
@@ -45,8 +61,8 @@ export default function InquiryManager() {
     <div>
       <div className="mb-6 flex gap-2">
         {[
-          { v: "waiting" as const, label: `답변 기다리는 글 ${waiting.length}` },
-          { v: "all" as const, label: `전체 ${list.length}` },
+          { v: "waiting" as const, label: `답변 기다리는 글 ${counts.waiting}` },
+          { v: "all" as const, label: `전체 ${counts.total}` },
         ].map((t) => (
           <button
             key={t.v}
@@ -63,7 +79,9 @@ export default function InquiryManager() {
         ))}
       </div>
 
-      {shown.length === 0 ? (
+      {error && <p className="mb-4 rounded-2xl border-2 border-rose-deep bg-white p-4 text-lg font-medium text-rose-deep">⚠️ {error}</p>}
+
+      {shown.length === 0 && !error ? (
         <p className="rounded-3xl bg-white/60 py-12 text-center text-lg text-ink-soft">
           {tab === "waiting" ? "답변할 문의가 없어요 🌷" : "아직 문의가 없어요."}
         </p>
@@ -81,6 +99,15 @@ export default function InquiryManager() {
             />
           ))}
         </div>
+      )}
+
+      {cursor && (
+        <button
+          onClick={() => load(tab, cursor)}
+          className="mt-6 min-h-[56px] w-full rounded-full border-2 border-rose-deep/40 bg-white text-lg font-medium text-ink"
+        >
+          예전 글 더 보기
+        </button>
       )}
     </div>
   );
@@ -102,7 +129,7 @@ function InquiryCard({
   async function save() {
     setBusy(true);
     setMsg("");
-    const res = await fetch(`/api/admin/inquiries/${q.id}`, {
+    const res = await adminFetch(`/api/admin/inquiries/${q.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ answer }),
@@ -116,7 +143,7 @@ function InquiryCard({
 
   async function remove() {
     if (!confirm(`'${q.title}' 문의를 지울까요? 지우면 되돌릴 수 없어요.`)) return;
-    const res = await fetch(`/api/admin/inquiries/${q.id}`, { method: "DELETE" });
+    const res = await adminFetch(`/api/admin/inquiries/${q.id}`, { method: "DELETE" });
     if (res.ok) onDeleted();
   }
 

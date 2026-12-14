@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { site } from "@/lib/config";
 
-export default function FloatingConsult() {
+export default function FloatingConsult({ phone }: { phone: string }) {
   const [open, setOpen] = useState(false);
 
   const items = [
@@ -20,7 +19,7 @@ export default function FloatingConsult() {
     },
     {
       label: "전화 상담",
-      href: `tel:${site.phone}`,
+      href: `tel:${phone.replace(/[^\d+]/g, "")}`,
       bg: "bg-sage-deep",
       icon: (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

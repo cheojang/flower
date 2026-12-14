@@ -1,35 +1,43 @@
 import Image from "next/image";
 import Link from "next/link";
-import { site, formatPrice } from "@/lib/config";
+import { formatPrice } from "@/lib/config";
+import { getSettings, priceOf } from "@/lib/settings";
 import Reveal from "@/components/Reveal";
 
-export const metadata = { title: "정기구독" };
+export const metadata = { title: "정기구독", alternates: { canonical: "/subscription" } };
+export const dynamic = "force-dynamic";
 
-const plans = [
+const plans = (prices: { daily: number; basic: number; premium: number }) => [
   {
     name: "데일리",
     cycle: "매주",
-    price: 25000,
+    price: prices.daily,
     desc: "작지만 매주 새로운 꽃으로 일상을 환기해요.",
     highlight: false,
   },
   {
     name: "베이직",
     cycle: "격주 (2주에 1번)",
-    price: 39000,
+    price: prices.basic,
     desc: "가장 인기 있는 구성. 풍성한 시즌 꽃다발을 정기 배송.",
     highlight: true,
   },
   {
     name: "프리미엄",
     cycle: "매월",
-    price: 69000,
+    price: prices.premium,
     desc: "특별한 공간을 위한 럭셔리 사이즈 꽃다발.",
     highlight: false,
   },
 ];
 
-export default function SubscriptionPage() {
+export default async function SubscriptionPage() {
+  const settings = await getSettings();
+  const planList = plans({
+    daily: priceOf(settings, "subDailyPrice"),
+    basic: priceOf(settings, "subBasicPrice"),
+    premium: priceOf(settings, "subPremiumPrice"),
+  });
   return (
     <div>
       {/* 헤더 */}
@@ -59,7 +67,7 @@ export default function SubscriptionPage() {
       {/* 플랜 */}
       <section className="container-soft py-16">
         <div className="grid gap-6 lg:grid-cols-3">
-          {plans.map((p, i) => (
+          {planList.map((p, i) => (
             <Reveal key={p.name} delay={i * 70}>
               <div
                 className={`flex h-full flex-col rounded-4xl border p-8 ${

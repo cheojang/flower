@@ -1,14 +1,15 @@
 import Link from "next/link";
 import InquiryForm from "@/components/InquiryForm";
 
-export const metadata = { title: "문의 남기기" };
+export const metadata = { title: "문의 남기기", alternates: { canonical: "/inquiry/new" } };
 
-export default function NewInquiryPage({
+export default async function NewInquiryPage({
   searchParams,
 }: {
-  searchParams: { topic?: string };
+  searchParams: Promise<{ topic?: string }>;
 }) {
-  const topic = typeof searchParams.topic === "string" ? searchParams.topic.slice(0, 80) : "";
+  const { topic: rawTopic } = await searchParams;
+  const topic = typeof rawTopic === "string" ? rawTopic.slice(0, 80) : "";
 
   return (
     <div className="container-soft max-w-2xl py-10">

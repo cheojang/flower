@@ -77,3 +77,20 @@
 ::-webkit-scrollbar-thumb {
   @apply rounded-full bg-rose/60;
 }
+
+/* '동작 줄이기' 설정을 켠 사용자: 스크롤 등장·떠오르는 효과를 끕니다 */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .animate-fade-up,
+  .animate-float {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
+}

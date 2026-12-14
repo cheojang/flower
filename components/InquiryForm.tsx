@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 const input =
@@ -16,6 +17,7 @@ export default function InquiryForm({ topic }: { topic: string }) {
     e.preventDefault();
     setError("");
     const data = Object.fromEntries(new FormData(e.currentTarget));
+    data.consent = data.consent === "on" ? "true" : "";
     setBusy(true);
     const res = await fetch("/api/inquiries", {
       method: "POST",
@@ -100,6 +102,30 @@ export default function InquiryForm({ topic }: { topic: string }) {
           className={`${input} max-w-[10rem] tracking-[0.4em]`}
         />
         <p className="mt-1 text-xs text-ink-soft">답변을 확인할 때 필요해요. 꼭 기억해 주세요.</p>
+      </div>
+
+      <div className="rounded-2xl border border-rose-light bg-white/60 p-4 text-sm leading-relaxed text-ink-soft">
+        <p className="font-medium text-ink">개인정보 수집·이용 안내</p>
+        <ul className="mt-2 list-disc space-y-0.5 pl-5">
+          <li>수집 항목: 성함, 연락처, 문의 내용, 글 비밀번호(암호화 저장)</li>
+          <li>이용 목적: 문의 확인·답변·상담 연락</li>
+          <li>보유 기간: 접수일로부터 3년 후 파기</li>
+          <li>동의하지 않을 수 있으며, 이 경우 전화로 문의해 주세요.</li>
+        </ul>
+        <label className="mt-3 flex items-start gap-3 text-base text-ink">
+          <input
+            type="checkbox"
+            name="consent"
+            required
+            className="mt-1 h-6 w-6 shrink-0 accent-rose-deep"
+          />
+          <span>
+            개인정보 수집·이용에 동의합니다 (필수){" "}
+            <Link href="/privacy" target="_blank" className="whitespace-nowrap text-rose-deep underline">
+              자세히 보기
+            </Link>
+          </span>
+        </label>
       </div>
 
       {error && <p className="text-base font-medium text-rose-deep">{error}</p>}

@@ -3,14 +3,15 @@ import { prisma } from "@/lib/db";
 import { LOCK_MINUTES, MAX_FAILED_TRIES, PIN_PATTERN, verifyPin } from "@/lib/inquiry";
 
 // 작성자가 4자리 비밀번호로 자기 문의와 답변을 확인
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const body = await req.json().catch(() => ({}));
   const pin = typeof body?.pin === "string" ? body.pin : "";
   if (!PIN_PATTERN.test(pin)) {
     return NextResponse.json({ error: "비밀번호 숫자 4자리를 넣어주세요." }, { status: 400 });
   }
 
-  const q = await prisma.inquiry.findUnique({ where: { id: params.id } });
+  const q = await prisma.inquiry.findUnique({ where: { id: id } });
   if (!q) return NextResponse.json({ error: "글을 찾을 수 없어요." }, { status: 404 });
 
   if (q.lockedUntil && q.lockedUntil > new Date()) {

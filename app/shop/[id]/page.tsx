@@ -1,9 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
+import { imageOpts } from "@/lib/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { site, formatPrice, ORDER_ENABLED } from "@/lib/config";
+import { getSettings, telHref } from "@/lib/settings";
+import { VISIBLE } from "@/lib/product";
 import ProductCard from "@/components/ProductCard";
 
 export const dynamic = "force-dynamic";
@@ -11,13 +14,14 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }): Promise<Metadata> {
+  const { id } = await params;
   const product = await prisma.product.findUnique({
-    where: { id: params.id },
+    where: { id },
     include: { category: { select: { name: true } } },
   });
-  if (!product) return { title: "상품을 찾을 수 없어요" };
+  if (!product || product.status === "HIDDEN") return { title: "상품을 찾을 수 없어요" };
 
   const desc = product.description
     ? product.description.slice(0, 120)
@@ -30,8 +34,17 @@ export async function generateMetadata({
     openGraph: {
       title: `${product.name} · ${site.name}`,
       description: desc,
-      images: product.imageUrl ? [product.imageUrl] : undefined,
+      url: `/shop/${product.id}`,
+      siteName: `${site.name} ${site.nameEn}`,
+      locale: "ko_KR",
+      images: [{ url: product.imageUrl || "/og-default.jpg" }],
       type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.name} · ${site.name}`,
+      description: desc,
+      images: [product.imageUrl || "/og-default.jpg"],
     },
   };
 }
@@ -39,17 +52,19 @@ export async function generateMetadata({
 export default async function ProductDetail({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
+  const { id } = await params;
+  const settings = await getSettings();
   const product = await prisma.product.findUnique({
-    where: { id: params.id },
+    where: { id },
     include: { category: true },
   });
 
-  if (!product) notFound();
+  if (!product || product.status === "HIDDEN") notFound();
 
   const related = await prisma.product.findMany({
-    where: { categoryId: product.categoryId, id: { not: product.id } },
+    where: { categoryId: product.categoryId, id: { not: product.id }, ...VISIBLE },
     include: { category: { select: { name: true } } },
     take: 4,
     orderBy: { order: "asc" },
@@ -72,6 +87,7 @@ export default async function ProductDetail({
           {product.imageUrl && (
             <Image
               src={product.imageUrl}
+              {...imageOpts(product.imageUrl)}
               alt={product.name}
               fill
               priority
@@ -92,6 +108,11 @@ export default async function ProductDetail({
           <p className="mt-4 font-serif text-2xl text-rose-deep">
             {formatPrice(product.price)}
           </p>
+          {product.status === "SOLD_OUT" && (
+            <p className="mt-4 rounded-2xl bg-rose-light/70 p-4 text-base font-medium text-ink">
+              현재 품절이에요. 다시 들어오는 날은 전화나 문의로 알려드려요.
+            </p>
+          )}
           <p className="mt-6 whitespace-pre-line leading-relaxed text-ink-soft">
             {product.description}
           </p>
@@ -111,8 +132,8 @@ export default async function ProductDetail({
                 바로 주문하기
               </Link>
             ) : (
-              <a href={`tel:${site.phone}`} className="btn-primary w-full py-4 text-base">
-                📞 전화로 주문하기 {site.phone}
+              <a href={telHref(settings.phone)} className="btn-primary w-full py-4 text-base">
+                📞 {product.status === "SOLD_OUT" ? "전화로 문의하기" : "전화로 주문하기"} {settings.phone}
               </a>
             )}
             <Link
@@ -124,10 +145,10 @@ export default async function ProductDetail({
           </div>
           {ORDER_ENABLED && (
             <a
-              href={`tel:${site.phone}`}
+              href={telHref(settings.phone)}
               className="mt-3 text-center text-sm text-ink-soft hover:text-ink"
             >
-              전화 주문 {site.phone}
+              전화 주문 {settings.phone}
             </a>
           )}
         </div>

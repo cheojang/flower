@@ -30,7 +30,7 @@ export const site = {
     "https://flower-drab-zeta.vercel.app",
 
   // 소셜
-  instagramUrl: "https://instagram.com/", // ← 교체
+  instagramUrl: "https://www.instagram.com/lantle.flower/",
 
   // ─────────────────────────────────────────────
   // 입금 계좌 (주문서 결제 안내용 — 실제 계좌로 교체하세요)
@@ -85,7 +85,7 @@ export function formatPrice(won: number): string {
 export const ORDER_ENABLED = false;
 
 // 사이트 버전 —업데이트할 때마다 0.01씩 올립니다 (1.10 → 1.11 → 1.12 ...)
-export const APP_VERSION = "1.45";
+export const APP_VERSION = "1.46";
 
 // ───────────────────────────────────────────────
 // 랜딩페이지 계절 애니메이션

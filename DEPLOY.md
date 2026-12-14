@@ -35,7 +35,8 @@ PC 없이 휴대폰 브라우저만으로 할 수 있어요. 순서대로 따라
    |------|-------|
    | `DATABASE_URL` | 1단계에서 복사한 Neon 연결 문자열 |
    | `NEXTAUTH_SECRET` | 아무 긴 무작위 문자열 (관리자 로그인 서명용) |
-   | `ADMIN_PASSWORD` | 원하는 관리자 비밀번호 |
+   | `ADMIN_PASSWORD` | 원하는 관리자 비밀번호 (처음 로그인 후 관리자 화면에서 바꿀 수 있어요) |
+   | `RESEND_API_KEY`, `OWNER_EMAIL` | (선택) 새 문의 알림·비밀번호 재설정 메일용. 아래 '메일 알림' 참고 |
 
 5. **Deploy** 버튼 클릭 → 1~2분 기다리면 완료 🎉
 6. 완료 화면의 주소(예: `https://flower-xxxx.vercel.app`)를 누르면 **휴대폰에서 바로 열립니다.**
@@ -46,6 +47,23 @@ PC 없이 휴대폰 브라우저만으로 할 수 있어요. 순서대로 따라
 > **Deployments → Redeploy**. (또는 이 브랜치를 `main`에 합치면 이 단계가 필요 없어요.)
 
 ---
+
+## 메일 알림 켜기 (선택, 권장)
+
+새 문의가 오면 사장님 메일로 알려주고, 비밀번호를 잊었을 때 재설정 링크를 보내는 기능이에요.
+
+1. https://resend.com 무료 가입 → API Keys 에서 키 생성
+2. Vercel → Settings → Environment Variables 에 추가
+   - `RESEND_API_KEY` = 발급받은 키
+   - `OWNER_EMAIL` = 알림 받을 메일 (처음에는 Resend 가입 메일만 가능. 다른 주소는 Resend 에서 도메인 등록 필요)
+3. Redeploy
+
+## 관리자 비밀번호를 잊었을 때
+
+1. 로그인 화면의 **비밀번호를 잊으셨나요?** → 메일(위 설정 필요)로 30분짜리 링크가 가요.
+2. 메일 설정이 안 되어 있다면(도와주는 분이 처리): Vercel 환경변수에 `ADMIN_PASSWORD`=새 비밀번호,
+   `ADMIN_FORCE_ENV_PASSWORD`=`1` 을 넣고 Redeploy → 새 비밀번호로 로그인 → 관리자 화면 '🔑 비밀번호'에서
+   원하는 비밀번호로 바꾼 뒤 `ADMIN_FORCE_ENV_PASSWORD` 를 지웁니다.
 
 ## 자주 묻는 질문
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatPrice } from "@/lib/config";
 import ImageUpload from "./ImageUpload";
+import { adminFetch } from "@/lib/admin-fetch";
 
 type Category = { id: string; name: string };
 type Product = {
@@ -14,6 +15,7 @@ type Product = {
   imageUrl: string;
   badge: string | null;
   isFeatured: boolean;
+  status: string;
   order: number;
   categoryId: string;
   category?: { name: string } | null;
@@ -26,6 +28,7 @@ const empty = {
   imageUrl: "",
   badge: "",
   isFeatured: false,
+  status: "ACTIVE",
   order: 0,
   categoryId: "",
 };
@@ -64,6 +67,7 @@ export default function ProductManager({
       imageUrl: p.imageUrl,
       badge: p.badge ?? "",
       isFeatured: p.isFeatured,
+      status: p.status,
       order: p.order,
       categoryId: p.categoryId,
     });
@@ -72,7 +76,7 @@ export default function ProductManager({
   }
 
   async function refresh() {
-    const res = await fetch("/api/admin/products");
+    const res = await adminFetch("/api/admin/products");
     if (res.ok) setProducts(await res.json());
     router.refresh();
   }
@@ -83,7 +87,7 @@ export default function ProductManager({
     setError("");
     const url = editing ? `/api/admin/products/${editing.id}` : "/api/admin/products";
     const method = editing ? "PUT" : "POST";
-    const res = await fetch(url, {
+    const res = await adminFetch(url, {
       method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
@@ -100,7 +104,7 @@ export default function ProductManager({
 
   async function remove(p: Product) {
     if (!confirm(`'${p.name}' 상품을 삭제할까요?`)) return;
-    const res = await fetch(`/api/admin/products/${p.id}`, { method: "DELETE" });
+    const res = await adminFetch(`/api/admin/products/${p.id}`, { method: "DELETE" });
     if (res.ok) await refresh();
   }
 
@@ -142,6 +146,12 @@ export default function ProductManager({
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-medium text-ink">{p.name}</h3>
                 {p.isFeatured && <span className="label-chip">추천</span>}
+                {p.status === "SOLD_OUT" && (
+                  <span className="rounded-full bg-rose-deep px-2 py-0.5 text-xs text-white">품절</span>
+                )}
+                {p.status === "HIDDEN" && (
+                  <span className="rounded-full bg-ink px-2 py-0.5 text-xs text-white">숨김</span>
+                )}
                 {p.badge && (
                   <span className="rounded-full bg-rose-light px-2 py-0.5 text-xs text-rose-deep">
                     {p.badge}
@@ -218,6 +228,19 @@ export default function ProductManager({
                     ))}
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm text-ink-soft">판매 상태</label>
+                <select
+                  className={input}
+                  value={form.status}
+                  onChange={(e) => setForm({ ...form, status: e.target.value })}
+                >
+                  <option value="ACTIVE">판매중 (손님에게 보여요)</option>
+                  <option value="SOLD_OUT">품절 (품절로 표시돼요)</option>
+                  <option value="HIDDEN">숨김 (손님에게 안 보여요)</option>
+                </select>
               </div>
 
               <div>

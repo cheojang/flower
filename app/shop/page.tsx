@@ -1,16 +1,20 @@
+import { Suspense } from "react";
+import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { VISIBLE } from "@/lib/product";
 import { usp } from "@/lib/config";
 import ShopFilter from "@/components/ShopFilter";
 import Reveal from "@/components/Reveal";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "상품" };
+export const metadata = { title: "상품", alternates: { canonical: "/shop" } };
 
 export default async function ShopPage() {
   const [categories, products] = await Promise.all([
     prisma.category.findMany({ orderBy: { order: "asc" } }),
     prisma.product.findMany({
+      where: VISIBLE,
       include: { category: { select: { name: true, slug: true } } },
       orderBy: [{ order: "asc" }, { createdAt: "desc" }],
     }),
@@ -24,6 +28,7 @@ export default async function ShopPage() {
     price: p.price,
     imageUrl: p.imageUrl,
     badge: p.badge,
+    status: p.status,
     category: p.category ? { name: p.category.name } : null,
     categorySlug: p.category?.slug ?? "",
   }));
@@ -41,7 +46,16 @@ export default async function ShopPage() {
         </p>
       </Reveal>
 
-      <ShopFilter tabs={tabs} products={productData} />
+      <Suspense fallback={null}>
+        <ShopFilter tabs={tabs} products={productData} />
+      </Suspense>
+
+      <p className="mt-12 text-center text-base text-ink-soft">
+        매주 새 꽃을 받아보고 싶으신가요?{" "}
+        <Link href="/subscription" className="font-medium text-rose-deep underline">
+          정기구독 보기
+        </Link>
+      </p>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import ProductCard, { type ProductCardData } from "@/components/ProductCard";
 
 type Product = ProductCardData & { categorySlug: string };
@@ -13,7 +14,16 @@ export default function ShopFilter({
   tabs: Tab[];
   products: Product[];
 }) {
-  const [active, setActive] = useState("all");
+  const searchParams = useSearchParams();
+  const initial = searchParams.get("category") ?? "all";
+  const [active, setActive] = useState(tabs.some((t) => t.slug === initial) ? initial : "all");
+
+  function select(slug: string) {
+    setActive(slug);
+    // 서버를 다시 부르지 않고 주소만 갱신 → 새로고침·공유해도 같은 카테고리가 열립니다.
+    const url = slug === "all" ? "/shop" : `/shop?category=${encodeURIComponent(slug)}`;
+    window.history.replaceState(null, "", url);
+  }
 
   const filtered =
     active === "all"
@@ -30,7 +40,7 @@ export default function ShopFilter({
             <button
               key={t.slug}
               type="button"
-              onClick={() => setActive(t.slug)}
+              onClick={() => select(t.slug)}
               className={`rounded-full px-4 py-2 text-sm transition ${
                 isActive
                   ? "bg-rose-deep text-white shadow-soft"

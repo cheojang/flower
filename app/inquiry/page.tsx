@@ -1,15 +1,27 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { site } from "@/lib/config";
+import { getSettings, telHref } from "@/lib/settings";
 import { formatDate, formatShortDate, maskName } from "@/lib/inquiry";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "문의 게시판" };
+export const metadata = { title: "문의 게시판", alternates: { canonical: "/inquiry" } };
 
-export default async function InquiryListPage() {
+const PAGE_SIZE = 20;
+
+export default async function InquiryListPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const settings = await getSettings();
+  const { page: rawPage } = await searchParams;
+  const total = await prisma.inquiry.count();
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = Math.min(pages, Math.max(1, Number.parseInt(rawPage ?? "1", 10) || 1));
   const list = await prisma.inquiry.findMany({
-    orderBy: { createdAt: "desc" },
-    take: 50,
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: PAGE_SIZE,
+    skip: (page - 1) * PAGE_SIZE,
     select: { id: true, name: true, title: true, answeredAt: true, createdAt: true },
   });
 
@@ -29,8 +41,8 @@ export default async function InquiryListPage() {
         <Link href="/inquiry/new" className="btn-primary py-4 text-base">
           ✏️ 문의 남기기
         </Link>
-        <a href={`tel:${site.phone}`} className="btn-ghost py-4 text-base">
-          📞 급하시면 전화 {site.phone}
+        <a href={telHref(settings.phone)} className="btn-ghost py-4 text-base">
+          📞 급하시면 전화 {settings.phone}
         </a>
       </div>
 
@@ -65,6 +77,28 @@ export default async function InquiryListPage() {
           </li>
         ))}
       </ul>
+
+      {pages > 1 && (
+        <nav aria-label="페이지 이동" className="mt-8 flex items-center justify-center gap-3 text-base">
+          {page > 1 ? (
+            <Link href={`/inquiry?page=${page - 1}`} className="btn-ghost px-5 py-2.5">
+              ← 이전
+            </Link>
+          ) : (
+            <span className="w-20" />
+          )}
+          <span className="text-ink-soft">
+            {page} / {pages}
+          </span>
+          {page < pages ? (
+            <Link href={`/inquiry?page=${page + 1}`} className="btn-ghost px-5 py-2.5">
+              다음 →
+            </Link>
+          ) : (
+            <span className="w-20" />
+          )}
+        </nav>
+      )}
     </div>
   );
 }

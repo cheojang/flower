@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "사이트 편집" };
 
 export default async function EditorPage() {
-  if (!isAdminAuthenticated()) redirect("/admin/login");
+  if (!(await isAdminAuthenticated())) redirect("/admin/login");
 
   const categories = await prisma.category.findMany({
     orderBy: { order: "asc" },

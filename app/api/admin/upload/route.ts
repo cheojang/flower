@@ -15,7 +15,7 @@ function sniffMime(b: Buffer): string | null {
 }
 
 export async function POST(req: Request) {
-  if (!isAdminAuthenticated()) {
+  if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "다시 로그인해 주세요." }, { status: 401 });
   }
 

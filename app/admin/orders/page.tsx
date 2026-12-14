@@ -6,8 +6,8 @@ import OrderManager from "@/components/admin/OrderManager";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "주문 관리" };
 
-export default function AdminOrdersPage() {
-  if (!isAdminAuthenticated()) redirect("/admin/login");
+export default async function AdminOrdersPage() {
+  if (!(await isAdminAuthenticated())) redirect("/admin/login");
 
   return (
     <div className="container-soft py-10">

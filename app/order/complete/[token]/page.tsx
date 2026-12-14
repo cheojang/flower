@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { site, formatPrice } from "@/lib/config";
+import { getSettings, telHref } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "주문 완료" };
@@ -14,11 +15,13 @@ const RECEIVE_LABEL: Record<string, string> = {
 export default async function OrderCompletePage({
   params,
 }: {
-  params: { token: string };
+  params: Promise<{ token: string }>;
 }) {
+  const { token } = await params;
+  const settings = await getSettings();
   // 추측 불가능한 토큰으로만 조회 (주문번호 열거를 통한 정보 노출 방지)
   const order = await prisma.order.findUnique({
-    where: { accessToken: params.token },
+    where: { accessToken: token },
   });
   if (!order) notFound();
 
@@ -76,8 +79,8 @@ export default async function OrderCompletePage({
 
       {/* 다음 행동 */}
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-        <a href={`tel:${site.phone}`} className="btn-primary">
-          전화 문의 {site.phone}
+        <a href={telHref(settings.phone)} className="btn-primary">
+          전화 문의 {settings.phone}
         </a>
       </div>
       <p className="mt-4 text-xs text-ink-soft">

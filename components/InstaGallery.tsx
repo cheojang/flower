@@ -23,11 +23,12 @@ export default function InstaGallery() {
               href={site.instagramUrl}
               target="_blank"
               rel="noreferrer"
+              aria-label={`인스타그램에서 란뜰 사진 ${i + 1} 보기 (새 창)`}
               className="group relative block aspect-square overflow-hidden rounded-2xl bg-rose-light/40"
             >
               <Image
                 src={src}
-                alt="란뜰 인스타그램 사진"
+                alt=""
                 fill
                 sizes="(max-width: 640px) 50vw, 25vw"
                 className="object-cover transition duration-500 group-hover:scale-110"

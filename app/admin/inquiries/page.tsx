@@ -6,8 +6,8 @@ import InquiryManager from "@/components/admin/InquiryManager";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "문의함" };
 
-export default function AdminInquiriesPage() {
-  if (!isAdminAuthenticated()) redirect("/admin/login");
+export default async function AdminInquiriesPage() {
+  if (!(await isAdminAuthenticated())) redirect("/admin/login");
 
   return (
     <div className="container-soft py-10">

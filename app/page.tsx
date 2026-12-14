@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { prisma } from "@/lib/db";
 import { resolveSeason, usp, seasonWash, type Season } from "@/lib/config";
+import { getSettings } from "@/lib/settings";
 import Hero from "@/components/Hero";
 import InstaGallery from "@/components/InstaGallery";
 import ProductCard from "@/components/ProductCard";
@@ -9,15 +10,17 @@ import Reveal from "@/components/Reveal";
 import SeasonTester from "@/components/SeasonTester";
 
 export const dynamic = "force-dynamic";
+export const metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: { season?: string };
+  searchParams: Promise<{ season?: string }>;
 }) {
+  const settings = await getSettings();
   const [featured, categories] = await Promise.all([
     prisma.product.findMany({
-      where: { isFeatured: true },
+      where: { isFeatured: true, status: { not: "HIDDEN" } },
       include: { category: { select: { name: true } } },
       orderBy: { order: "asc" },
       take: 8,
@@ -25,11 +28,11 @@ export default async function HomePage({
     prisma.category.findMany({ orderBy: { order: "asc" } }),
   ]);
 
-  // ?season=spring|summer|autumn|winter 로 미리보기 가능 (없으면 설정값/자동)
+  // ?season=... 미리보기는 개발 환경에서만 허용 (운영에서는 항상 현재 날짜 기준)
+  const isDev = process.env.NODE_ENV !== "production";
   const valid: Season[] = ["spring", "summer", "autumn", "winter"];
-  const season = valid.includes(searchParams.season as Season)
-    ? (searchParams.season as Season)
-    : resolveSeason();
+  const requested = isDev ? (await searchParams).season : undefined;
+  const season = valid.includes(requested as Season) ? (requested as Season) : resolveSeason();
 
   return (
     <div className="relative">
@@ -39,8 +42,7 @@ export default async function HomePage({
         className="pointer-events-none absolute inset-0 z-0 transition-colors duration-700"
         style={{ background: seasonWash[season] }}
       />
-      {/* ⚠️ 테스트용 계절 토글 — 추후 삭제 */}
-      <SeasonTester current={season} />
+      {isDev && <SeasonTester current={season} />}
 
       <div className="relative z-10">
       <Hero season={season} />
@@ -163,9 +165,9 @@ export default async function HomePage({
       <section className="container-soft py-10">
         <div className="grid gap-4 sm:grid-cols-3">
           {[
-            { t: "당일 배송", d: "오후 2시 이전 주문 시 당일 수령 가능 (지역별 상이)" },
+            { t: "당일 배송", d: settings.deliveryNote },
             { t: "전국 택배", d: "신선함을 유지한 안전 포장으로 전국 어디든" },
-            { t: "꽃 상담", d: "카카오·네이버로 1:1 맞춤 상담을 도와드려요" },
+            { t: "꽃 상담", d: "전화나 문의 게시판으로 1:1 맞춤 상담을 도와드려요" },
           ].map((it, i) => (
             <Reveal key={it.t} delay={i * 60}>
               <div className="rounded-3xl border border-rose-light bg-white/50 p-6">

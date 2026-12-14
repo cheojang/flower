@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { site, formatPrice } from "@/lib/config";
+import { formatPrice } from "@/lib/config";
+import { getSettings, priceOf, telHref } from "@/lib/settings";
 import Reveal from "@/components/Reveal";
 
-export const metadata = { title: "플라워 클래스" };
+export const metadata = { title: "플라워 클래스", alternates: { canonical: "/class" } };
+export const dynamic = "force-dynamic";
 
 const onedayItems = [
   { name: "꽃꽂이", desc: "꽃의 구조와 배치를 배우는 기초 꽃꽂이 클래스예요." },
@@ -11,10 +13,10 @@ const onedayItems = [
   { name: "테라리움", desc: "유리 용기 속 작은 정원, 테라리움을 함께 만들어요." },
 ];
 
-const classes = [
+const classes = (onedayPrice: number) => [
   {
     name: "원데이 클래스",
-    price: 55000,
+    price: onedayPrice,
     desc: "처음이어도 괜찮아요. 2시간 동안 내 손으로 완성하는 꽃 작품 한 점.",
     img: "/img/gallery-1.jpg",
     sub: onedayItems,
@@ -28,7 +30,9 @@ const classes = [
   },
 ];
 
-export default function ClassPage() {
+export default async function ClassPage() {
+  const settings = await getSettings();
+  const classList = classes(priceOf(settings, "classOnedayPrice"));
   return (
     <div className="container-soft py-14">
       <Reveal className="text-center">
@@ -42,7 +46,7 @@ export default function ClassPage() {
       </Reveal>
 
       <div className="mt-12 flex flex-wrap justify-center gap-6">
-        {classes.map((c, i) => (
+        {classList.map((c, i) => (
           <Reveal key={c.name} delay={i * 70} className="w-full sm:w-[340px]">
             <div className="flex h-full flex-col overflow-hidden rounded-4xl border border-rose-light bg-white/60 shadow-soft">
               <div className="relative aspect-[4/3]">
@@ -80,8 +84,8 @@ export default function ClassPage() {
           <Link href="/inquiry/new?topic=플라워 클래스" className="btn-primary">
             ✏️ 클래스 예약·문의 남기기
           </Link>
-          <a href={`tel:${site.phone}`} className="btn-ghost">
-            📞 전화 {site.phone}
+          <a href={telHref(settings.phone)} className="btn-ghost">
+            📞 전화 {settings.phone}
           </a>
         </div>
       </Reveal>

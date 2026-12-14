@@ -257,8 +257,16 @@ export default function SeasonalAnimation({ season }: { season: Season }) {
   const [mode, setMode] = useState<"none" | "mobile" | "desktop">("none");
 
   useEffect(() => {
-    const touch = window.matchMedia("(hover: none), (pointer: coarse)").matches;
-    setMode(touch ? "mobile" : "desktop");
+    // '동작 줄이기'를 켠 기기(멀미·전정 민감, 저전력 모드 등)에서는 애니메이션을 아예 켜지 않습니다.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const decide = () => {
+      if (reduce.matches) return setMode("none");
+      const touch = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+      setMode(touch ? "mobile" : "desktop");
+    };
+    decide();
+    reduce.addEventListener("change", decide);
+    return () => reduce.removeEventListener("change", decide);
   }, []);
 
   if (mode === "none") return null;

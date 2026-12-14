@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 
 export async function GET() {
-  if (!isAdminAuthenticated()) {
+  if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "인증이 필요합니다." }, { status: 401 });
   }
   const categories = await prisma.category.findMany({
@@ -24,7 +24,7 @@ function slugify(input: string): string {
 }
 
 export async function POST(req: Request) {
-  if (!isAdminAuthenticated()) {
+  if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "인증이 필요합니다." }, { status: 401 });
   }
   const { name, slug, order } = await req.json();
