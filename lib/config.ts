@@ -85,7 +85,7 @@ export function formatPrice(won: number): string {
 export const ORDER_ENABLED = false;
 
 // 사이트 버전 —업데이트할 때마다 0.01씩 올립니다 (1.10 → 1.11 → 1.12 ...)
-export const APP_VERSION = "1.44";
+export const APP_VERSION = "1.45";
 
 // ───────────────────────────────────────────────
 // 랜딩페이지 계절 애니메이션

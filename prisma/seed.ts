@@ -258,59 +258,47 @@ const products: Array<{
 ];
 
 async function main() {
-  console.log("🌱 카테고리 동기화 중...");
+  // 운영 데이터 보호: 상품이 하나라도 있으면 아무것도 하지 않습니다.
+  // (사장님이 바꾼 가격·사진·메뉴를 덮어쓰거나 삭제하지 않도록, 비어 있는 DB에서만 초기 데이터를 넣습니다.)
+  const existing = await prisma.product.count();
+  if (existing > 0) {
+    console.log(`⏭  상품이 이미 ${existing}개 있어 시드를 건너뜁니다. (운영 데이터 보호)`);
+    return;
+  }
 
-  // 목록에 없는 카테고리(정기구독 등) 삭제 — 상품도 cascade 삭제됨
-  const validSlugs = categories.map((c) => c.slug);
-  await prisma.category.deleteMany({ where: { slug: { notIn: validSlugs } } });
+  console.log("🌱 초기 데이터 생성 중...");
 
-  // 카테고리 upsert — 신규 추가 및 순서/이름 갱신
   const slugToId: Record<string, string> = {};
   for (const c of categories) {
     const cat = await prisma.category.upsert({
       where: { slug: c.slug },
-      update: { name: c.name, order: c.order },
+      update: {}, // 이미 있는 카테고리 이름·순서는 건드리지 않음
       create: c,
     });
     slugToId[c.slug] = cat.id;
   }
-  console.log(`✅ 카테고리 ${categories.length}개 동기화 완료`);
-
-  // 상품을 이름 기준으로 생성/갱신 (idempotent)
-  //  - 기존 상품: 이미지·가격·설명 등 최신화
-  //  - 신규 상품(목록에 새로 추가된 것): 새로 생성
-  //  - 관리자가 직접 추가한 상품(목록에 없는 것)은 건드리지 않음
-  //  SEED_FORCE=1 이면 전체 삭제 후 재삽입.
-  if (process.env.SEED_FORCE) {
-    await prisma.product.deleteMany();
-  }
+  console.log(`✅ 카테고리 ${categories.length}개 준비 완료`);
 
   let created = 0;
-  let updated = 0;
   for (const p of products) {
     const catId = slugToId[p.slug];
     if (!catId) continue;
-    const data = {
-      name: p.name,
-      description: p.description,
-      price: p.price,
-      imageUrl: p.imageUrl,
-      badge: p.badge ?? null,
-      isFeatured: p.isFeatured ?? false,
-      order: p.order,
-      categoryId: catId,
-    };
-    const existing = await prisma.product.findFirst({ where: { name: p.name } });
-    if (existing) {
-      await prisma.product.update({ where: { id: existing.id }, data });
-      updated++;
-    } else {
-      await prisma.product.create({ data });
-      created++;
-    }
+    await prisma.product.create({
+      data: {
+        name: p.name,
+        description: p.description,
+        price: p.price,
+        imageUrl: p.imageUrl,
+        badge: p.badge ?? null,
+        isFeatured: p.isFeatured ?? false,
+        order: p.order,
+        categoryId: catId,
+      },
+    });
+    created++;
   }
 
-  console.log(`✅ 상품 동기화 완료 — 신규 ${created}개 생성, ${updated}개 갱신 (총 ${products.length}개)`);
+  console.log(`✅ 상품 ${created}개 생성 완료`);
 }
 
 main()
